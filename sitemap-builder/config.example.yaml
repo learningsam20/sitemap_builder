@@ -1,0 +1,110 @@
+# SiteMap Builder — Example Crawl Config
+# Use with: sitemap-builder crawl <url> --config config.yaml
+# Or programmatically: new SiteMapBuilder({ configPath: './config.yaml' })
+
+# ── Target ────────────────────────────────────────────────────────────
+seedUrl: https://example.com
+
+# Domains the crawler is allowed to visit.
+# If empty, defaults to the domain of seedUrl.
+allowedDomains:
+  - example.com
+
+# ── Crawl Behavior ────────────────────────────────────────────────────
+crawl:
+  # Max hops from the seed URL (1 = seed page only)
+  maxDepth: 5
+
+  # Stop after this many pages regardless of queue size
+  maxPages: 200
+
+  # Parallel Playwright contexts (max: 5)
+  # Higher values are faster but use more RAM and may trigger rate limits
+  concurrency: 2
+
+  # Strip query parameters before deduplication
+  # Example: /page?ref=email and /page?ref=twitter treated as the same page
+  includeQueryParams: false
+
+  # Re-crawl pages that were already visited in this crawl run
+  forceRevisit: false
+
+  # Skip URLs matching these regex patterns
+  deniedUrlPatterns:
+    - ".*/logout.*"
+    - ".*/download.*"
+    - ".*/export.*"
+    - ".*\\.(pdf|zip|docx|xlsx|csv)$"
+
+# ── Authentication ────────────────────────────────────────────────────
+auth:
+  # Mode: none | manual | scripted
+  # - none: crawl only public pages
+  # - manual: open headed browser, wait for you to log in
+  # - scripted: execute the steps below automatically
+  mode: none
+
+  # URL to navigate to for login (defaults to seedUrl if not set)
+  # loginUrl: https://example.com/login
+
+  # Success detection: the crawl continues when EITHER condition is met
+  # URL condition: current URL contains this string
+  # successUrlContains: /dashboard
+
+  # DOM condition: this selector is visible on the page
+  # successSelector: "nav[aria-label='Main navigation']"
+
+  # How long to wait for manual login (seconds)
+  timeoutSeconds: 300
+
+  # Reuse existing session from SESSION_PATH (.env) if it exists and is valid
+  reuseSession: true
+
+  # Pause scripted login for manual MFA entry before continuing
+  mfaPause: false
+
+  # Login steps (used when mode: scripted)
+  # Supported actions: navigate, fill, click, waitForSelector, waitForURL, pressKey, waitSeconds
+  steps: []
+  # Example:
+  # steps:
+  #   - action: navigate
+  #     value: https://example.com/login
+  #   - action: fill
+  #     selector: "input[type='email']"
+  #     value: "user@example.com"
+  #   - action: fill
+  #     selector: "input[type='password']"
+  #     value: "your-password"
+  #   - action: click
+  #     selector: "button[type='submit']"
+  #   - action: waitForURL
+  #     value: /dashboard
+  #     timeoutMs: 15000
+
+# ── Pre-Extraction Interaction Recipes ────────────────────────────────
+# Some SPAs hide controls until user interaction (menus, tabs, accordions).
+# Define recipes to expand them before control extraction.
+interactionRecipes: []
+# Example:
+# interactionRecipes:
+#   - urlPattern: ".*/dashboard.*"
+#     steps:
+#       - action: click
+#         selector: "button[aria-label='Open navigation']"
+#       - action: waitForSelector
+#         selector: "[role='navigation']"
+#       - action: click
+#         selector: "[role='tab']:first-child"
+#       - action: waitForSelector
+#         selector: "[role='tabpanel']"
+
+# ── Extraction Options ────────────────────────────────────────────────
+# Include controls hidden via display:none, visibility:hidden, opacity:0
+# includeHidden: false
+
+# Include controls that are off-screen (below 3x viewport height)
+# includeOffscreen: false
+
+# Capture full-page screenshots (saved to SCREENSHOTS_PATH in .env)
+captureScreenshots: false

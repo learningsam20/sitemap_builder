@@ -1,0 +1,19 @@
+{
+  "name": "sitemap-builder",
+  "version": "1.0.0",
+  "description": "SiteMap Builder monorepo — automation-memory layer for web applications",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace=backend\" \"npm run dev --workspace=frontend\"",
+    "build": "npm run build --workspace=backend && npm run build --workspace=frontend",
+    "install:all": "npm install && npx playwright install chromium",
+    "ui": "npm run start --workspace=backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}

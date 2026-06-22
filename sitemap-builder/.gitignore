@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+artifacts/
+*.db
+session.json
+screenshots/
+*.log
+.DS_Store
